@@ -39,7 +39,7 @@ The implementation retains its original class and configuration names for compat
 
 | Paper concept | Implementation |
 | --- | --- |
-| PeriContext forecasting model | `baselines/HyperD/arch/hyperd_arch.py`: `HyperD` |
+| PeriContext forecasting model | `baseline/arch/hyperd_arch.py`: `HyperD` |
 | Cross-period reference construction / Mixer | `bie.py`: `CrossScaleBIE`, enabled by `use_bie` |
 | Residual-conditioned calibration / Modulator | `instance_modulator.py`: `InstancePeriodicModulator`, enabled by `use_iam` |
 | Residual forecasting backbone | `STFE.py`: `stfe` |
@@ -110,10 +110,10 @@ This creates `daily_init.npy` with shape `[288, N]` and `weekly_init.npy` with s
 Train the full model, seed 1, on visible GPU 0:
 
 ```bash
-python train.py --cfg baselines/HyperD/PEMS03_base_s1.py --gpus 0
-python train.py --cfg baselines/HyperD/PEMS04_base_s1.py --gpus 0
-python train.py --cfg baselines/HyperD/PEMS07_base_s1.py --gpus 0
-python train.py --cfg baselines/HyperD/PEMS08_base_s1.py --gpus 0
+python train.py --cfg baseline/PEMS03_base_s1.py --gpus 0
+python train.py --cfg baseline/PEMS04_base_s1.py --gpus 0
+python train.py --cfg baseline/PEMS07_base_s1.py --gpus 0
+python train.py --cfg baseline/PEMS08_base_s1.py --gpus 0
 ```
 
 Each command starts a separate training run; run them sequentially or choose GPUs according to available memory. The paper's full-model results use **`*_base_s1.py` through `*_base_s5.py`**, with independently trained seeds. The legacy `PEMS0X.py` files are retained as source references; use the explicit seeded configurations above for the paper protocol.
@@ -150,12 +150,14 @@ To evaluate an existing checkpoint explicitly:
 
 ```bash
 python evaluate.py \
-  --cfg baselines/HyperD/PEMS04_base_s1.py \
+  --cfg baseline/PEMS04_base_s1.py \
   --ckpt path/to/HyperD_best_val_MAE.pt \
   --gpus 0
 ```
 
 Use the same dataset, model switches, and seed configuration as the checkpoint. Results are stored as `overall.MAE`, `overall.RMSE`, and `overall.MAPE`. **MAPE is saved as a fraction; multiply by 100 to display percent.** The model returns `prediction` with shape `[B, 12, N, 1]`; the runner handles inverse scaling. The forward interface also accepts a future-data tensor for the training loss, while evaluation predictions depend only on history and calendar features.
+
+For checkpoints created before the directory was renamed to `baseline/`, pass the existing file path explicitly with `--ckpt`. Module import paths contribute to the configuration hash, so automatically generated checkpoint directories can differ after the rename; model weight keys are unchanged.
 
 ## Controlled experiments
 
@@ -171,10 +173,10 @@ All four formulations share the same residual backbone and dataset-specific trai
 Replace `N` by a seed from 1 to 5 and prepend the dataset name. For example, PEMS04 seed 1:
 
 ```bash
-python train.py --cfg baselines/HyperD/PEMS04_pcbackbone_s1.py --gpus 0
-python train.py --cfg baselines/HyperD/PEMS04_abl_wo_iam_s1.py --gpus 0
-python train.py --cfg baselines/HyperD/PEMS04_abl_wo_bie_s1.py --gpus 0
-python train.py --cfg baselines/HyperD/PEMS04_base_s1.py --gpus 0
+python train.py --cfg baseline/PEMS04_pcbackbone_s1.py --gpus 0
+python train.py --cfg baseline/PEMS04_abl_wo_iam_s1.py --gpus 0
+python train.py --cfg baseline/PEMS04_abl_wo_bie_s1.py --gpus 0
+python train.py --cfg baseline/PEMS04_base_s1.py --gpus 0
 ```
 
 `wo_iam` removes the Modulator and therefore leaves **Mixer-only**; `wo_bie` removes the Mixer and leaves **Modulator-only**. Optional experimental modules remain available because the architecture imports them, but PR-gate, PKP, PCKP, Kalman-main, and KDL are disabled in the paper configurations.
@@ -204,8 +206,8 @@ These controlled comparisons yield 0.52–1.05% lower mean MAE for the full form
 ## Repository layout
 
 ```text
-baselines/HyperD/arch/   Forecasting model and its component modules
-baselines/HyperD/        80 seeded paper configurations + 4 legacy configurations
+baseline/arch/          Forecasting model and its component modules
+baseline/               80 seeded paper configurations + 4 legacy configurations
 basicts/                Bundled BasicTS training, scaling, evaluation, and metrics
 datasets/*/desc.json     Dataset metadata (data files downloaded separately)
 scripts/smoke_test.py    Synthetic CPU model checks
@@ -238,7 +240,7 @@ This implementation builds on [HyperD](https://github.com/ll121202/HyperD), [Bas
 1. 创建 Python 3.12 环境，执行 `python -m pip install -r requirements.txt`。
 2. 从上方 BasicTS 数据说明获取数据，把 `data.dat`、`adj_mx.pkl` 和匹配的 `desc.json` 放入各数据集目录。
 3. 对每个数据集执行 `python Initialization.py -d PEMS04` 等初始化命令。
-4. 执行 `python train.py --cfg baselines/HyperD/PEMS04_base_s1.py --gpus 0` 训练完整模型。
+4. 执行 `python train.py --cfg baseline/PEMS04_base_s1.py --gpus 0` 训练完整模型。
 5. 从检查点目录的 `test_metrics.json` 查看结果；MAPE 乘以 100 后为百分数。
 
 无需下载数据即可先运行 `python scripts/smoke_test.py` 检查模型前向和反向流程。原始数据、训练权重及服务器连接资料未包含在此仓库中。

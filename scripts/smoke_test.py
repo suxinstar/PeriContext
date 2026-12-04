@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import torch
 
-from baselines.HyperD.arch import HyperD
-from baselines.HyperD.arch.instance_modulator import InstancePeriodicModulator
+from baseline.arch import HyperD
+from baseline.arch.instance_modulator import InstancePeriodicModulator
 
 
 def require_finite(value, label):

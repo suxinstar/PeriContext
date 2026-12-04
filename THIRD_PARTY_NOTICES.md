@@ -6,7 +6,7 @@ The traffic forecasting implementation is derived from **HyperD: Hybrid Periodic
 
 Upstream source: https://github.com/ll121202/HyperD
 
-The PeriContext implementation adds cross-period reference construction, residual-conditioned periodic calibration, the associated experimental configurations, and supporting research modules. Original class names and the `baselines/HyperD` path are retained for configuration and checkpoint compatibility.
+The PeriContext implementation adds cross-period reference construction, residual-conditioned periodic calibration, the associated experimental configurations, and supporting research modules. Original class names are retained for checkpoint compatibility. Model modules and experiment configurations are published under the `baseline/` directory.
 
 The inspected upstream HyperD repository did not supply an explicit repository license. This release makes no claim to relicense upstream HyperD code. Reuse of upstream components remains subject to the permissions of their respective rights holders.
 
