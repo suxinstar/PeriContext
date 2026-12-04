@@ -19,21 +19,9 @@ PeriContext builds daily and weekly periodic references and adjusts their contri
 
 The final forecast is the sum of the residual forecast and the calibrated periodic reference.
 
-```text
-Calendar features -> daily/weekly templates -> cross-period construction
-                                                   |              |
-                                             history reference  future reference
-                                                   |              |
-History flow -------------------------------> residual history    |
-                                                   |              |
-                                   +---------------+              |
-                                   |               |              |
-                            residual forecast   gain / shift -----+
-                                   |               |
-                                   +-------- sum <- calibrated reference
-                                              |
-                                           forecast
-```
+![PeriContext architecture with daily-weekly template lookup, shared cross-period mixing, residual forecasting, and residual-conditioned gain and shift calibration.](assets/pericontext_concept_fig1.png)
+
+[View the original vector PDF](assets/pericontext_concept_fig1.pdf).
 
 The implementation retains its original class and configuration names for compatibility:
 
