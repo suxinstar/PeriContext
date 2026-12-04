@@ -1,0 +1,39 @@
+# Python / development environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.idea/
+.vscode/
+.pytest_cache/
+*.egg-info/
+
+# Dataset payloads and generated statistical priors
+datasets/**/data.dat
+datasets/**/adj_mx.pkl
+datasets/**/*.npy
+datasets/**/*.npz
+
+# Training outputs
+checkpoints/
+logs/
+logs_*/
+runs/
+*.log
+*.pt
+*.pth
+*.ckpt
+*.tar
+*.tar.gz
+*.zip
+
+# Local credentials and private connection files
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.local/
+.DS_Store
+Thumbs.db
